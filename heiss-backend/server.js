@@ -10,11 +10,91 @@ const cors = require("cors")
 
 const app = express()
 const PORT = 5000
+const bcrypt = require("bcryptjs")
+const Admin = require("./models/Admin")
 
-// Middleware
+async function createAdmin() {
+  const hashedPassword = await bcrypt.hash("admin123", 10)
+
+  await Admin.create({
+    username: "admin",
+    password: hashedPassword
+  })
+
+  console.log("Admin created")
+}
+const jwt = require("jsonwebtoken")
 app.use(cors())
 app.use(express.json())
+app.post("/api/admin/login", async (req, res) => {
+  const { username, password } = req.body
+
+  const admin = await Admin.findOne({ username })
+  if (!admin) {
+    return res.status(400).json({ error: "Invalid credentials" })
+  }
+
+  const isMatch = await bcrypt.compare(password, admin.password)
+  if (!isMatch) {
+    return res.status(400).json({ error: "Invalid credentials" })
+  }
+
+  const token = jwt.sign(
+    { id: admin._id },
+    process.env.JWT_SECRET,
+    { expiresIn: "8h" }
+  )
+
+  res.json({ token })
+})
+function authMiddleware(req, res, next) {
+  const authHeader = req.headers.authorization
+
+  if (!authHeader) {
+    return res.status(401).json({ error: "No token" })
+  }
+
+  const token = authHeader.split(" ")[1]
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET)
+    req.adminId = decoded.id
+    next()
+  } catch (err) {
+    res.status(401).json({ error: "Invalid token" })
+  }
+}
+
+// Middleware
+
 const Order = require("./models/Order")
+app.put("/api/orders/:id/status", authMiddleware, async (req, res) => {
+  try {
+    const { status } = req.body
+
+    const validStatuses = ["pending", "preparing", "ready", "served", "cancelled"]
+
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ error: "Invalid status" })
+    }
+
+    const updatedOrder = await Order.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    )
+
+    if (!updatedOrder) {
+      return res.status(404).json({ error: "Order not found" })
+    }
+
+    res.json(updatedOrder)
+
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: "Server error" })
+  }
+})
 
 // Health check
 app.get("/", (req, res) => {

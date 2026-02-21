@@ -17,10 +17,11 @@ const orderSchema = new mongoose.Schema({
     type: Number,
     required: true
   },
-  status: {
-    type: String,
-    default: "pending"
-  },
+ status: {
+  type: String,
+  enum: ["pending", "preparing", "ready", "served", "cancelled"],
+  default: "pending"
+},
   createdAt: {
     type: Date,
     default: Date.now

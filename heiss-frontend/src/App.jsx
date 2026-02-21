@@ -4,6 +4,7 @@ import MenuPage from './pages/MenuPage'
 import OrderPage from './pages/OrderPage'
 import AdminPage from './pages/AdminPage'
 import CartPage from "./pages/CartPage"
+import AdminLogin from "./pages/AdminLogin"
 
 function App() {
    const [cart, setCart] = useState([])
@@ -20,6 +21,7 @@ function App() {
   />
       <Route path="/order" element={<OrderPage />} />
       <Route path="/admin" element={<AdminPage />} />
+      <Route path="/admin-login" element={<AdminLogin />} />
     </Routes>
     </BrowserRouter>
   )
