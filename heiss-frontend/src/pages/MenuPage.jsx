@@ -2,7 +2,9 @@ import { useSearchParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom"
 import { useLocation } from "react-router-dom"
-
+import Layout from "../components/Layout"
+import Card from "../components/Card"
+import Button from "../components/Button"
 
 function MenuPage({ cart, setCart })  {
   const handleManualTableSubmit = () => {

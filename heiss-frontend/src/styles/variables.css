@@ -1,0 +1,17 @@
+:root {
+  --primary: #ff6b00;
+  --primary-dark: #e85f00;
+
+  --background: #f8f8f8;
+  --card: #ffffff;
+
+  --text: #222;
+  --muted: #777;
+
+  --radius: 12px;
+
+  --shadow:
+    0 4px 10px rgba(0,0,0,0.08);
+
+  --spacing: 16px;
+}
