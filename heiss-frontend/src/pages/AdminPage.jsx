@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react"
+import { io } from "socket.io-client"
+import socket from "../socket"
 
 function AdminPage() {
+  const socket = io("http://localhost:5000")
   const [orders, setOrders] = useState([])
-const token = localStorage.getItem("adminToken")
+  const token = localStorage.getItem("adminToken")
 
 if (!token) {
   window.location.href = "/admin-login"
@@ -14,10 +17,19 @@ if (!token) {
     setOrders(data)
   }
 
-  useEffect(() => {
-    fetchOrders()
-  }, [])
+useEffect(() => {
+  fetchOrders()
 
+  socket.on("new-order", order => {
+    console.log("NEW ORDER RECEIVED", order)
+
+    setOrders(prev => [order, ...prev])
+  })
+
+  return () => {
+    socket.off("new-order")
+  }
+}, [])
   const updateStatus = async (id, status) => {
     await fetch(`http://localhost:5000/api/orders/${id}/status`, {
       method: "PUT",

@@ -92,7 +92,23 @@ const totalPrice = cart.reduce(
 
 return (
   <div className="p-4">
-    {!tableNumber && (
+    <h1 className="text-2xl font-bold">HEISS Menu</h1>
+
+{tableNumber && (
+  <p className="mb-4 text-green-600 font-semibold">
+    Ordering from Table {tableNumber}
+  </p>
+)}
+<button
+  onClick={() => {
+    localStorage.removeItem("tableNumber")
+    setTableNumber(null)
+  }}
+  className="ml-4 text-sm text-red-600 underline"
+>
+  Change Table
+</button>
+{!tableNumber && (
   <div className="mb-6 p-4 border rounded bg-gray-50">
     <p className="mb-2 font-semibold">
       Enter your table number
@@ -116,23 +132,6 @@ return (
     </div>
   </div>
 )}
-    <h1 className="text-2xl font-bold">HEISS Menu</h1>
-
-{tableNumber && (
-  <p className="mb-4 text-green-600 font-semibold">
-    Ordering from Table {tableNumber}
-  </p>
-)}
-<button
-  onClick={() => {
-    localStorage.removeItem("tableNumber")
-    setTableNumber(null)
-  }}
-  className="ml-4 text-sm text-red-600 underline"
->
-  Change Table
-</button>
-
     <div className="mt-6 space-y-6">
       {mockCategories.map(category => (
         <div key={category.id}>
