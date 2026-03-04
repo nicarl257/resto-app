@@ -202,12 +202,25 @@ app.put("/api/orders/:id/status", authMiddleware, async (req, res) => {
       return res.status(404).json({ error: "Order not found" })
 
     // 🔥 LIVE STATUS UPDATE
-    io.emit("status-updated", order)
+    io.emit("order-updated", order)
 
     res.json(order)
 
   } catch (err) {
     console.error(err)
+    res.status(500).json({ error: "Server error" })
+  }
+})
+app.get("/api/orders/:id", async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id)
+
+    if (!order)
+      return res.status(404).json({ error: "Order not found" })
+
+    res.json(order)
+
+  } catch (err) {
     res.status(500).json({ error: "Server error" })
   }
 })

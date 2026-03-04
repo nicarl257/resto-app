@@ -1,6 +1,10 @@
+import { useNavigate } from "react-router-dom"
+
 function CartPage({ cart, setCart })
  {
-  const handleConfirmOrder = async () => {
+  const navigate = useNavigate()
+const handleConfirmOrder = async () => {
+
   const tableNumber = localStorage.getItem("tableNumber")
 
   try {
@@ -22,12 +26,18 @@ function CartPage({ cart, setCart })
       return
     }
 
-    alert("Order placed successfully!")
+    // ✅ SAVE ORDER ID
+    localStorage.setItem("orderId", data._id)
 
+    // ✅ CLEAR CART
     setCart([])
+    localStorage.removeItem("cart")
+
+    // ✅ REDIRECT TO TRACKING PAGE
+    navigate(`/track/${data._id}`)
 
   } catch (error) {
-    console.error("Error:", error)
+    console.error(error)
     alert("Failed to connect to server")
   }
 }
@@ -111,9 +121,10 @@ const decreaseQuantity = (id) => {
             <span>Total ({totalItems} items):   </span>
             <span>{totalPrice} BIF</span>
             <button
-  onClick={handleConfirmOrder}
-  className="mt-6 w-full bg-green-600 text-white py-3 rounded-lg"
->
+              disabled={cart.length === 0}
+              onClick={handleConfirmOrder}
+              className="mt-6 w-full bg-green-600 text-white py-3 rounded-lg"
+            >
   Confirm Order
 </button>
 
