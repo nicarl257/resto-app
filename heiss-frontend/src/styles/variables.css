@@ -2,16 +2,15 @@
   --primary: #ff6b00;
   --primary-dark: #e85f00;
 
-  --background: #f8f8f8;
-  --card: #ffffff;
+  --background: #0f0f0f;
+  --card: #1a1a1a;
 
-  --text: #222;
-  --muted: #777;
+  --text: #f0f0f0;
+  --muted: #888;
 
   --radius: 12px;
 
-  --shadow:
-    0 4px 10px rgba(0,0,0,0.08);
+  --shadow: 0 4px 10px rgba(0,0,0,0.3);
 
   --spacing: 16px;
 }

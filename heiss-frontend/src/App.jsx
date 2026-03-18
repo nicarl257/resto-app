@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom"
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom"
 import { useState } from "react"
 import MenuPage from './pages/MenuPage'
 import OrderPage from './pages/OrderPage'
@@ -12,53 +12,79 @@ import Navbar from "./components/Navbar"
 import HomePage from "./pages/HomePage"
 import ShipPage from "./pages/ShipPage"
 import AccountPage from "./pages/AccountPage"
+import LoginPage from "./pages/LoginPage"
+import SignupPage from "./pages/SignupPage"
 
-function App() {
-   const [cart, setCart] = useState([])
+// ✅ Separate component so we can use useLocation inside BrowserRouter
+function AppContent() {
+  const [cart, setCart] = useState([])
+  const location = useLocation()
+
+  // Pages where navbar should NOT appear
+  const hideNavbar = ["/admin", "/admin-login", "/kitchen"].includes(location.pathname)
+
   return (
-    <BrowserRouter>
+    <>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/ship" element={<ShipPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/track/:id" element={<OrderTracking />} />
 
-    <Routes>
-      <Route path="/ship" element={<ShipPage />} />
-      <Route path="/account" element={<AccountPage />} />
-      <Route path="/" element={<HomePage />} />
-      <Route path="/track/:id" element={<OrderTracking />} />
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute requiredRole="customer">
+              <AccountPage />
+            </ProtectedRoute>
+          }
+        />
 
-      <Route
-        path="/kitchen"
-        element={
-        <ProtectedRoute>
-          <KitchenDashboard/>
-        </ProtectedRoute>
-        }
+        <Route
+          path="/kitchen"
+          element={
+            <ProtectedRoute requiredRole="admin">
+              <KitchenDashboard />
+            </ProtectedRoute>
+          }
         />
 
         <Route
           path="/admin"
           element={
-            <ProtectedRoute>
-            <AdminPage />
+            <ProtectedRoute requiredRole="admin">
+              <AdminPage />
             </ProtectedRoute>
           }
         />
 
-      <Route path="/admin-login" element={<AdminLogin />} />
+        <Route path="/admin-login" element={<AdminLogin />} />
 
-      <Route
-        path="/menu"
-        element={<MenuPage cart={cart} setCart={setCart} />}
-      />
+        <Route
+          path="/menu"
+          element={<MenuPage cart={cart} setCart={setCart} />}
+        />
 
-      <Route
-        path="/cart"
-        element={<CartPage cart={cart} setCart={setCart} />}
-      />
+        <Route
+          path="/cart"
+          element={<CartPage cart={cart} setCart={setCart} />}
+        />
 
-      <Route path="/order" element={<OrderPage />} />
-
+        <Route path="/order" element={<OrderPage />} />
       </Routes>
-        <Navbar />
-      </BrowserRouter>
+
+      {/* ✅ Only show navbar on customer pages */}
+      {!hideNavbar && <Navbar />}
+    </>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   )
 }
 

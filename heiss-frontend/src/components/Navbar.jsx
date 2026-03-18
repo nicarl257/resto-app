@@ -1,49 +1,63 @@
-import { Link, useLocation } from "react-router-dom";
-import { FaHome, FaClipboardList, FaChartPie, FaCog } from "react-icons/fa";
+import { Link, useLocation } from "react-router-dom"
+import { FaHome, FaClipboardList, FaShippingFast, FaReceipt, FaUserCircle } from "react-icons/fa"
 
 function Navbar() {
-  const location = useLocation();
+  const location = useLocation()
 
   const navItem = (path, icon, label) => {
-    const active = location.pathname === path;
-
+    const active = location.pathname === path
     return (
       <Link
         to={path}
-        className={`
-          flex flex-col items-center justify-center
-          w-1/5 text-center
-          py-3 rounded-2xl
-          transition-transform duration-200
-          ${active
-            ? "bg-purple-100 text-purple-600 shadow-md"
-            : "text-gray-400 hover:text-gray-600 hover:scale-110"
-          }
-        `}
+        className="flex flex-col items-center justify-center flex-1 gap-1 py-1"
       >
-        <span className="text-2xl sm:text-3xl">{icon}</span>
-        <span className="text-sm sm:text-base font-medium">{label}</span>
+        <span style={{
+          fontSize: "18px",
+          color: active ? "white" : "rgba(255,255,255,0.3)",
+          transition: "color 0.2s"
+        }}>
+          {icon}
+        </span>
+        <span style={{
+          fontSize: "10px",
+          fontWeight: 500,
+          color: active ? "white" : "rgba(255,255,255,0.3)",
+          transition: "color 0.2s"
+        }}>
+          {label}
+        </span>
       </Link>
-    );
-  };
+    )
+  }
 
   return (
-   <div className="fixed bottom-0 left-0 right-0 w-full px-[3%] pb-4 bg-white z-50 shadow-2xl">
-      <div className="
-        bg-white
-        shadow-2xl
-        rounded-t-3xl
-        flex justify-between items-center
-        py-2 sm:py-3
-      ">
+    <div style={{
+      position: "fixed",
+      bottom: "8px",
+      left: "8px",
+      right: "8px",
+      zIndex: 50
+    }}>
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-around",
+        padding: "10px 16px",
+        borderRadius: "30px",
+        background: "rgba(20,20,20,0.85)",
+        backdropFilter: "blur(16px)",
+        WebkitBackdropFilter: "blur(16px)",
+        border: "1px solid rgba(255,255,255,0.08)",
+        boxShadow: "0 8px 32px rgba(0,0,0,0.4)"
+      }}>
         {navItem("/", <FaHome />, "Home")}
         {navItem("/menu", <FaClipboardList />, "Menu")}
-        {navItem("/ship", <FaChartPie />, "Ship")}
-        {navItem("/order", <FaClipboardList />, "Orders")}
-        {navItem("/account", <FaCog />, "Account")}
+        {navItem("/ship", <FaShippingFast />, "Ship")}
+        {navItem("/order", <FaReceipt />, "Orders")}
+        {navItem("/account", <FaUserCircle />, "Account")}
       </div>
     </div>
-  );
+  )
 }
 
-export default Navbar;
+export default Navbar

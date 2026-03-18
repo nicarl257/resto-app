@@ -1,118 +1,326 @@
 import { useEffect, useState } from "react"
 import { io } from "socket.io-client"
 import axios from "axios"
-import "../styles/Kitchen.css"
-
-
 
 export default function KitchenDashboard() {
-  const socket = io("http://localhost:5000")
   const [orders, setOrders] = useState([])
 
-  // LOAD ORDERS
   const fetchOrders = async () => {
-    const res = await axios.get("http://localhost:5000/api/orders")
-    setOrders(res.data)
+    try {
+      const token = localStorage.getItem("token")
+      const res = await axios.get("http://localhost:5000/api/orders", {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      setOrders(res.data)
+    } catch (err) {
+      console.error(err)
+    }
   }
 
-useEffect(() => {
+  useEffect(() => {
+    fetchOrders()
 
-  socket.on("new-order", order => {
-    setOrders(prev => [order, ...prev])
-  })
+    const socket = io("http://localhost:5000")
 
-  socket.on("order-updated", updatedOrder => {
-    setOrders(prev =>
-      prev.map(o =>
-        o._id === updatedOrder._id ? updatedOrder : o
+    socket.on("new-order", order => {
+      playSound()
+      setOrders(prev => [order, ...prev])
+    })
+
+    socket.on("order-updated", updatedOrder => {
+      setOrders(prev =>
+        prev.map(o => String(o._id) === String(updatedOrder._id) ? updatedOrder : o)
       )
-    )
-  
+    })
 
-  return () => {
-    socket.off("new-order")
-    socket.off("order-updated")
-  }
-}, [])
-  const updateStatus = async (id, newStatus) => {
-  const token = localStorage.getItem("token")
-
-  await fetch(`http://localhost:5000/api/orders/${id}/status`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify({ status: newStatus })
-  })
-}
-
-}, [])
+    return () => {
+      socket.off("new-order")
+      socket.off("order-updated")
+      socket.disconnect()
+    }
+  }, [])
 
   const playSound = () => {
     const audio = new Audio("/bell.mp3")
-    audio.play()
+    audio.play().catch(() => {})
   }
 
   const changeStatus = async (id, status) => {
-    const token = localStorage.getItem("token")
-
-    await axios.put(
-      `http://localhost:5000/api/orders/${id}/status`,
-      { status },
-      { headers: { Authorization: `Bearer ${token}` } }
-    )
+    try {
+      const token = localStorage.getItem("token")
+      await axios.put(
+        `http://localhost:5000/api/orders/${id}/status`,
+        { status },
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+    } catch (err) {
+      console.error(err)
+    }
   }
 
-  const columns = ["pending","preparing","ready","served"]
+  const columns = ["pending", "preparing", "ready", "served"]
+
+  const columnLabel = {
+    pending:   "🕐 Pending",
+    preparing: "👨‍🍳 Preparing",
+    ready:     "✅ Ready",
+    served:    "🍽️ Served",
+  }
+
+  const columnColor = {
+    pending:   "#ff6b00",
+    preparing: "#3b82f6",
+    ready:     "#22c55e",
+    served:    "#6b7280",
+  }
+
+  const nextStatus = {
+    pending:   { label: "Start Preparing", status: "preparing" },
+    preparing: { label: "Mark Ready",      status: "ready" },
+    ready:     { label: "Mark Served",     status: "served" },
+  }
 
   return (
-    <div className="kitchen">
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "#0a0a0a",
+        color: "white",
+        fontFamily: "system-ui, sans-serif",
+        display: "flex",
+        flexDirection: "column"
+      }}
+    >
 
-      {columns.map(col => (
-        <div key={col} className="column">
-          <h2>{col.toUpperCase()}</h2>
-
-          {orders
-            .filter(o => o.status === col)
-            .map(order => (
-              <div key={order._id} className="order-card">
-
-                <h3>Table {order.tableNumber}</h3>
-
-                {order.cart.map((item,i) => (
-                  <p key={i}>
-                    {item.name} x {item.quantity}
-                  </p>
-                ))}
-
-                <div className="actions">
-
-                  {col === "pending" &&
-                    <button onClick={()=>changeStatus(order._id,"preparing")}>
-                      Start
-                    </button>
-                  }
-
-                  {col === "preparing" &&
-                    <button onClick={()=>changeStatus(order._id,"ready")}>
-                      Ready
-                    </button>
-                  }
-
-                  {col === "ready" &&
-                    <button onClick={()=>changeStatus(order._id,"served")}>
-                      Served
-                    </button>
-                  }
-
-                </div>
-
-              </div>
-          ))}
+      {/* Header */}
+      <div style={{
+        padding: "32px 24px 20px",
+        borderBottom: "1px solid rgba(255,255,255,0.06)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        flexShrink: 0
+      }}>
+        <div>
+          <h1 style={{ fontSize: "18px", fontWeight: 800, margin: 0 }}>Kitchen Dashboard</h1>
+          <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", marginTop: "2px" }}>HEISS Restaurant</p>
         </div>
-      ))}
+        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          <div style={{
+            width: "8px", height: "8px", borderRadius: "50%",
+            background: "#22c55e",
+            boxShadow: "0 0 6px #22c55e"
+          }} />
+          <span style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)" }}>Live</span>
+        </div>
+      </div>
 
+      {/* Columns */}
+      <div style={{
+        display: "flex",
+        gap: "12px",
+        padding: "16px",
+        overflowX: "auto",
+        flex: 1,
+        alignItems: "flex-start"
+      }}>
+        {columns.map(col => {
+          const colOrders = orders.filter(o => o.status === col)
+          const accent = columnColor[col]
+          const action = nextStatus[col]
+
+          return (
+            <div
+              key={col}
+              style={{
+                flexShrink: 0,
+                width: "280px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "12px"
+              }}
+            >
+              {/* Column Header */}
+              <div style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "0 4px"
+              }}>
+                <h2 style={{
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  color: "rgba(255,255,255,0.7)",
+                  margin: 0
+                }}>
+                  {columnLabel[col]}
+                </h2>
+                <span style={{
+                  fontSize: "10px",
+                  fontWeight: 700,
+                  padding: "2px 8px",
+                  borderRadius: "999px",
+                  background: "rgba(255,255,255,0.06)",
+                  color: "rgba(255,255,255,0.4)"
+                }}>
+                  {colOrders.length}
+                </span>
+              </div>
+
+              {/* Empty state */}
+              {colOrders.length === 0 && (
+                <div style={{
+                  height: "80px",
+                  borderRadius: "16px",
+                  border: "1px dashed rgba(255,255,255,0.08)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center"
+                }}>
+                  <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.15)" }}>No orders</p>
+                </div>
+              )}
+
+              {/* Order Cards */}
+              {colOrders.map(order => {
+                const itemCount = order.cart?.reduce((s, i) => s + i.quantity, 0) || 0
+                return (
+                  <div
+                    key={order._id}
+                    style={{
+                      background: "#161616",
+                      border: `1px solid ${accent}25`,
+                      borderRadius: "20px",
+                      padding: "16px",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "12px"
+                    }}
+                  >
+
+                    {/* Top row */}
+                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
+                      <div>
+                        <p style={{ fontWeight: 700, fontSize: "15px", margin: 0 }}>
+                          Table {order.tableNumber}
+                        </p>
+                        <p style={{ fontSize: "10px", color: "rgba(255,255,255,0.3)", marginTop: "2px" }}>
+                          {new Date(order.createdAt).toLocaleTimeString("en-GB", {
+                            hour: "2-digit", minute: "2-digit"
+                          })}
+                        </p>
+                      </div>
+                      <span style={{
+                        fontSize: "10px",
+                        fontWeight: 600,
+                        padding: "3px 10px",
+                        borderRadius: "999px",
+                        background: `${accent}18`,
+                        color: accent
+                      }}>
+                        {order.status}
+                      </span>
+                    </div>
+
+                    {/* Divider */}
+                    <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }} />
+
+                    {/* Items */}
+                    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                      {order.cart?.map((item, i) => (
+                        <div key={i} style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between"
+                        }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                            <div style={{
+                              width: "6px", height: "6px",
+                              borderRadius: "50%",
+                              background: accent,
+                              flexShrink: 0
+                            }} />
+                            <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.85)", fontWeight: 500 }}>
+                              {item.name}
+                            </span>
+                          </div>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                            <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)" }}>
+                              ×{item.quantity}
+                            </span>
+                            <span style={{ fontSize: "11px", color: "rgba(255,255,255,0.25)" }}>
+                              {(item.price * item.quantity).toLocaleString()} BIF
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Divider */}
+                    <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }} />
+
+                    {/* Footer */}
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                      <div>
+                        <p style={{ fontSize: "10px", color: "rgba(255,255,255,0.25)", margin: 0 }}>
+                          {itemCount} item{itemCount !== 1 ? "s" : ""}
+                        </p>
+                        <p style={{ fontSize: "15px", fontWeight: 700, margin: "2px 0 0" }}>
+                          {order.totalPrice?.toLocaleString()}
+                          <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.35)", fontWeight: 400, marginLeft: "3px" }}>
+                            BIF
+                          </span>
+                        </p>
+                      </div>
+
+                      <div style={{ display: "flex", gap: "8px" }}>
+                        {/* Cancel */}
+                        {order.status !== "served" && order.status !== "cancelled" && (
+                          <button
+                            onClick={() => changeStatus(order._id, "cancelled")}
+                            style={{
+                              padding: "7px 12px",
+                              borderRadius: "10px",
+                              fontSize: "11px",
+                              fontWeight: 700,
+                              background: "rgba(239,68,68,0.1)",
+                              color: "#ef4444",
+                              border: "1px solid rgba(239,68,68,0.2)",
+                              cursor: "pointer"
+                            }}
+                          >
+                            Cancel
+                          </button>
+                        )}
+
+                        {/* Next action */}
+                        {action && (
+                          <button
+                            onClick={() => changeStatus(order._id, action.status)}
+                            style={{
+                              padding: "7px 12px",
+                              borderRadius: "10px",
+                              fontSize: "11px",
+                              fontWeight: 700,
+                              background: `${accent}18`,
+                              color: accent,
+                              border: `1px solid ${accent}35`,
+                              cursor: "pointer"
+                            }}
+                          >
+                            {action.label}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                  </div>
+                )
+              })}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
