@@ -10,17 +10,17 @@ const CATEGORIES = [
 ]
 
 const TOP_ITEMS = [
-  { id: 1, name: "Grilled Chicken",  rating: 4.8, time: "15 min", image: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=300&q=80" },
-  { id: 2, name: "Beef Brochette",   rating: 4.6, time: "20 min", image: "https://images.unsplash.com/photo-1544025162-d76694265947?w=300&q=80" },
-  { id: 3, name: "Mango Lassi",      rating: 4.9, time: "5 min",  image: "https://images.unsplash.com/photo-1527661591475-527312dd65f5?w=300&q=80" },
-  { id: 4, name: "Chocolate Cake",   rating: 4.7, time: "10 min", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300&q=80" },
+  { id: 1, name: "Grilled Chicken",  rating: 4.8, time: "15 min", image: "/images/chicken.jpg" },
+  { id: 2, name: "Beef Brochette",   rating: 4.6, time: "20 min", image: "/images/beef_brochette.jpg" },
+  { id: 3, name: "Mango Lassi",      rating: 4.9, time: "5 min",  image: "/images/mango_lassi.jpg" },
+  { id: 4, name: "Chocolate Cake",   rating: 4.7, time: "10 min", image: "/images/chocolate_cake.jpg" },
 ]
 
 const SUGGESTED = [
-  { id: 5, name: "Tilapia Fish",  rating: 4.5, time: "25 min", tag: "Popular",  image: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=400&q=80" },
-  { id: 6, name: "Spring Rolls",  rating: 4.3, time: "12 min", tag: "New",      image: "https://images.unsplash.com/photo-1548625149-720634aa3de1?w=400&q=80" },
-  { id: 7, name: "Fruit Salad",   rating: 4.6, time: "8 min",  tag: "Healthy",  image: "https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=400&q=80" },
-  { id: 8, name: "Chips Masala",  rating: 4.4, time: "10 min", tag: "Trending", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&q=80" },
+  { id: 5, name: "Tilapia Fish",  rating: 4.5, time: "25 min", tag: "Popular",  image: "/images/tilapia_fish.jpg" },
+  { id: 6, name: "Shawarma",  rating: 4.3, time: "12 min", tag: "New",      image: "/images/shawarma.jpg" },
+  { id: 7, name: "Fruit Salad",   rating: 4.6, time: "8 min",  tag: "Healthy",  image: "/images/fruit_salad.jpg" },
+  { id: 8, name: "Chips Masala",  rating: 4.4, time: "10 min", tag: "Trending", image: "/images/chips_masala.jpg" },
 ]
 
 function HomePage() {
@@ -55,7 +55,7 @@ function HomePage() {
       }}>
         {/* Hero background image */}
         <img
-          src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80"
+          src="/images/homepage.jpg"
           alt="hero"
           style={{
             width: "100%",

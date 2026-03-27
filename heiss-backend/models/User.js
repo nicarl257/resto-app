@@ -28,6 +28,10 @@ const userSchema = new mongoose.Schema({
   favourites: {
     type: [Number],
     default: []
+  },
+  profilePicture: {
+    type: String,
+    default: null
   }
 }, { timestamps: true })
 

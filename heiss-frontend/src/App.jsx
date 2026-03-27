@@ -14,6 +14,9 @@ import ShipPage from "./pages/ShipPage"
 import AccountPage from "./pages/AccountPage"
 import LoginPage from "./pages/LoginPage"
 import SignupPage from "./pages/SignupPage"
+import StaffManagement from "./pages/StaffManagement"
+import StaffLogin from "./pages/StaffLogin"
+import StaffDashboard from "./pages/StaffDashboard"
 
 // ✅ Separate component so we can use useLocation inside BrowserRouter
 function AppContent() {
@@ -21,7 +24,7 @@ function AppContent() {
   const location = useLocation()
 
   // Pages where navbar should NOT appear
-  const hideNavbar = ["/admin", "/admin-login", "/kitchen"].includes(location.pathname)
+  const hideNavbar = ["/admin","/admin/staff", "/admin-login", "/kitchen", "/staff/login", "/staff/dashboard"].includes(location.pathname)
 
   return (
     <>
@@ -31,7 +34,8 @@ function AppContent() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/track/:id" element={<OrderTracking />} />
-
+        <Route path="/staff/login" element={<StaffLogin />} />
+        <Route path="/staff/dashboard" element={<StaffDashboard />} />
         <Route
           path="/account"
           element={
@@ -55,6 +59,14 @@ function AppContent() {
           element={
             <ProtectedRoute requiredRole="admin">
               <AdminPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/staff"
+          element={
+            <ProtectedRoute requiredRole="admin">
+              <StaffManagement />
             </ProtectedRoute>
           }
         />

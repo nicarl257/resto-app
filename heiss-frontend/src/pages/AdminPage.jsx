@@ -144,6 +144,24 @@ export default function AdminPage() {
           >
             Logout
           </button>
+          <button
+              onClick={() => navigate("/admin/staff")}
+              style={{
+                padding: "6px 14px",
+                borderRadius: "10px",
+                fontSize: "11px",
+                fontWeight: 600,
+                background: "rgba(255,255,255,0.06)",
+                color: "rgba(255,255,255,0.5)",
+                borderTop: "1px solid rgba(255,255,255,0.08)",
+                borderRight: "1px solid rgba(255,255,255,0.08)",  
+                borderBottom: "1px solid rgba(255,255,255,0.08)",
+                borderLeft: "1px solid rgba(255,255,255,0.08)",
+                cursor: "pointer"
+              }}
+            >
+            👥 Staff
+          </button>
         </div>
       </div>
 
