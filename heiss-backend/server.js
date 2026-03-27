@@ -224,6 +224,27 @@ app.put("/api/auth/profile-picture", customerMiddleware, async (req, res) => {
     res.status(500).json({ error: "Server error" })
   }
 })
+// ======================
+// GET CURRENT USER
+// ======================
+app.get("/api/auth/me", customerMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.userId).select("-password")
+    if (!user) return res.status(404).json({ error: "User not found" })
+
+    res.json({
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      loyaltyPoints: user.loyaltyPoints,
+      profilePicture: user.profilePicture
+    })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: "Server error" })
+  }
+})
 
 // ======================
 // STAFF LOGIN
