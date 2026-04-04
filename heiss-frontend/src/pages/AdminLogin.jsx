@@ -91,7 +91,7 @@ function AdminLogin() {
             fontWeight: 600,
             margin: "0 0 6px"
           }}>
-            Staff Portal
+            Kitchen Portal
           </p>
           <h1 style={{
             fontSize: "30px",

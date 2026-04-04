@@ -103,23 +103,31 @@ function HomePage() {
           {/* Avatar — small and fixed */}
           <div
             onClick={() => navigate("/account")}
-            style={{
-              width: "36px",
-              height: "36px",
-              borderRadius: "50%",
-              background: "#ff6b00",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              flexShrink: 0,
-              fontSize: "14px",
-              fontWeight: 700,
-              color: "white",
-              border: "2px solid rgba(255,255,255,0.2)"
-            }}
+             style={{
+                width: "50px",
+                height: "50px",
+                borderRadius: "50%",
+                overflow: "hidden", 
+                background: "rgba(177, 175, 145, 0.51)",
+                border: "3px solid rgba(255,255,255,0.4)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                boxShadow: "0 4px 20px rgba(0,0,0,0.2)"
+              }}
           >
-            {user ? user.name[0].toUpperCase() : "?"}
+                {user.profilePicture ? (
+                <img
+                  src={user.profilePicture}
+                  alt={user.name}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+                    ) : (
+                <span style={{ fontSize: "28px", fontWeight: 800, color: "#ff6b00" }}>
+                  {user.name[0].toUpperCase()}
+                </span>
+                )}
           </div>
         </div>
 

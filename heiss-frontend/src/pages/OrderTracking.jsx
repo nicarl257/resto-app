@@ -149,25 +149,32 @@ export default function OrderTracking() {
               <div style={{
                 position: "absolute",
                 top: "18px",
-                left: "18px",
-                right: "18px",
+                left: "36px",
                 height: "2px",
                 background: "rgba(255,255,255,0.08)",
-                zIndex: 0
+                zIndex: 1,
+                width: "calc(100% - 72px)"
               }} />
 
               {/* Progress fill */}
               <div style={{
                 position: "absolute",
                 top: "18px",
-                left: "18px",
+                left: "36px",
                 height: "2px",
                 background: "white",
-                zIndex: 0,
+                zIndex: 1,
                 transition: "width 0.7s ease",
-                width: currentStep <= 0 ? "0%" :
-                       currentStep === 1 ? "33%" :
-                       currentStep === 2 ? "66%" : "100%"
+                width:  currentStep === 1
+                    ? "25%" // stops after first circle
+                    : currentStep === 2
+                    ? "50%" // stops after second
+                    : currentStep === 3
+                    ? "75%" // stops before last
+                    : currentStep === 4
+                    ? "100%" // reaches last circle
+                    : "0%",
+
               }} />
 
               {/* Step circles */}
