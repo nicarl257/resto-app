@@ -80,7 +80,7 @@ function AdminLogin() {
             marginBottom: "16px",
             boxShadow: "0 4px 20px rgba(255,107,0,0.3)"
           }}>
-            <span style={{ fontSize: "24px" }}>👨‍🍳</span>
+            <span style={{ fontSize: "24px" }}>🛠️</span>
           </div>
 
           <p style={{
@@ -91,7 +91,7 @@ function AdminLogin() {
             fontWeight: 600,
             margin: "0 0 6px"
           }}>
-            Kitchen Portal
+            Admin Portal
           </p>
           <h1 style={{
             fontSize: "30px",
