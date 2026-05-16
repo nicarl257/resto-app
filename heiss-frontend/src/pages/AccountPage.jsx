@@ -14,6 +14,8 @@ function AccountPage() {
   const fileRef = useRef(null)
   const navigate = useNavigate()
 
+  /*nhgvj*/
+
   useEffect(() => {
     const stored = localStorage.getItem("user")
     if (!stored) {
