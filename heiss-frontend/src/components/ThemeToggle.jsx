@@ -1,40 +1,55 @@
-import { FaMoon, FaSun } from "react-icons/fa"
 import { useTheme } from "../context/ThemeContext"
 
 function ThemeToggle() {
-  const { isLight, toggleTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
+
+  const optionStyle = (value) => {
+    const active = theme === value
+
+    return {
+      flex: 1,
+      padding: "12px 14px",
+      borderRadius: "12px",
+      background: active ? "#ff6b00" : "transparent",
+      color: active ? "white" : "var(--theme-text-muted)",
+      border: active ? "1px solid #ff6b00" : "1px solid var(--theme-border)",
+      fontSize: "14px",
+      fontWeight: 800,
+      cursor: "pointer",
+      transition: "background 0.18s ease, color 0.18s ease, border-color 0.18s ease"
+    }
+  }
 
   return (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
-      title={isLight ? "Dark theme" : "Light theme"}
+    <div
+      role="group"
+      aria-label="Choose app theme"
       style={{
-        position: "fixed",
-        right: "18px",
-        bottom: "82px",
-        zIndex: 60,
-        width: "46px",
-        height: "46px",
-        borderRadius: "50%",
-        padding: 0,
         display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: isLight ? "rgba(255,255,255,0.92)" : "rgba(20,20,20,0.88)",
-        color: isLight ? "#ff6b00" : "#ffd166",
-        border: isLight ? "1px solid rgba(15,15,15,0.12)" : "1px solid rgba(255,255,255,0.12)",
-        boxShadow: isLight
-          ? "0 10px 30px rgba(31,41,55,0.18)"
-          : "0 10px 30px rgba(0,0,0,0.42)",
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        transition: "transform 0.18s ease, background 0.18s ease, color 0.18s ease"
+        gap: "10px",
+        background: "var(--theme-soft-surface)",
+        border: "1px solid var(--theme-border)",
+        borderRadius: "16px",
+        padding: "8px"
       }}
     >
-      {isLight ? <FaMoon style={{ fontSize: "17px" }} /> : <FaSun style={{ fontSize: "18px" }} />}
-    </button>
+      <button
+        type="button"
+        onClick={() => setTheme("dark")}
+        aria-pressed={theme === "dark"}
+        style={optionStyle("dark")}
+      >
+        Dark theme
+      </button>
+      <button
+        type="button"
+        onClick={() => setTheme("light")}
+        aria-pressed={theme === "light"}
+        style={optionStyle("light")}
+      >
+        Light theme
+      </button>
+    </div>
   )
 }
 

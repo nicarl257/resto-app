@@ -345,7 +345,7 @@ function MenuPage({ cart, setCart }) {
           justifyContent: "space-between"
         }}>
           <div>
-            <h1 style={{ fontSize: "18px", fontWeight: 800, margin: 0, color: "white" }}>
+            <h1 style={{ fontSize: "18px", fontWeight: 800, margin: 0, color: "black" }}>
               HEISS <span style={{ color: "#ff6b00" }}>Menu</span>
             </h1>
             {tableNumber && (
@@ -644,7 +644,7 @@ function MenuPage({ cart, setCart }) {
                             {inCart}
                           </span>
                         ) : (
-                          <span style={{ fontSize: "20px", fontWeight: 300, lineHeight: 1 }}>
+                          <span style={{ fontSize: "20px", fontWeight: 300, lineHeight: 1,transform: "translateY(-2px)" }}>
                             +
                           </span>
                         )}

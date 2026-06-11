@@ -91,11 +91,11 @@ function HomePage() {
               marginBottom: "2px"
             }}>
               <FaMapMarkerAlt style={{ color: "#ff6b00", fontSize: "11px" }} />
-              <span style={{ color: "rgba(255,255,255,0.7)", fontSize: "12px", fontWeight: 500 }}>
+              <span style={{ color: "rgba(255,255,255)", fontSize: "12px", fontWeight: 500 }}>
                 HEISS Restaurant
               </span>
             </div>
-            <p style={{ color: "rgba(255,255,255,0.4)", fontSize: "10px", margin: 0 }}>
+            <p style={{ color: "rgb(255, 255, 255)", fontSize: "10px", margin: 0 }}>
               Locate your table &amp; order today
             </p>
           </div>
@@ -117,17 +117,17 @@ function HomePage() {
                 boxShadow: "0 4px 20px rgba(0,0,0,0.2)"
               }}
           >
-                {user.profilePicture ? (
-                <img
-                  src={user.profilePicture}
-                  alt={user.name}
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-                    ) : (
-                <span style={{ fontSize: "28px", fontWeight: 800, color: "#ff6b00" }}>
-                  {user.name[0].toUpperCase()}
-                </span>
-                )}
+                {user?.profilePicture ? (
+  <img
+    src={user.profilePicture}
+    alt={user?.name || "User"}
+    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+  />
+) : (
+  <span style={{ fontSize: "28px", fontWeight: 800, color: "#ff6b00" }}>
+    {user?.name?.[0]?.toUpperCase() || "G"}
+  </span>
+)}
           </div>
         </div>
 
@@ -139,7 +139,7 @@ function HomePage() {
           right: "20px"
         }}>
           <p style={{
-            color: "rgba(255,255,255,0.6)",
+            color: "rgba(255, 255, 255)",
             fontSize: "13px",
             margin: "0 0 4px"
           }}>
@@ -194,34 +194,7 @@ function HomePage() {
           overflowX: "auto",
           paddingBottom: "4px"
         }}>
-          {CATEGORIES.map(cat => {
-            const active = activeCategory === cat.id
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  padding: "8px 14px",
-                  borderRadius: "12px",
-                  flexShrink: 0,
-                  fontSize: "12px",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  border: "none",
-                  transition: "all 0.2s",
-                  background: active ? "#ff6b00" : "#1a1a1a",
-                  color: active ? "white" : "rgba(255,255,255,0.35)",
-                  boxShadow: active ? "0 4px 12px rgba(255,107,0,0.3)" : "none"
-                }}
-              >
-                <span style={{ fontSize: "13px" }}>{cat.icon}</span>
-                {cat.label}
-              </button>
-            )
-          })}
+
         </div>
       </div>
 

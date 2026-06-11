@@ -16,7 +16,15 @@ const OrderSchema = new mongoose.Schema({
       name: String,
       price: Number,
       quantity: Number,
-      image: String
+      image: String,
+      removedIngredients: {
+        type: [String],
+        default: []
+      },
+      note: {
+        type: String,
+        default: ""
+      }
     }
   ],
   totalPrice: {

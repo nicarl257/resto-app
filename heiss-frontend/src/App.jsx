@@ -17,7 +17,7 @@ import SignupPage from "./pages/SignupPage"
 import StaffManagement from "./pages/StaffManagement"
 import StaffLogin from "./pages/StaffLogin"
 import StaffDashboard from "./pages/StaffDashboard"
-import ThemeToggle from "./components/ThemeToggle"
+import SettingsPage from "./pages/SettingsPage"
 import { ThemeProvider } from "./context/ThemeContext"
 
 // ✅ Separate component so we can use useLocation inside BrowserRouter
@@ -35,6 +35,7 @@ function AppContent() {
         <Route path="/ship" element={<ShipPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="/track/:id" element={<OrderTracking />} />
         <Route path="/staff/login" element={<StaffLogin />} />
         <Route path="/staff/dashboard" element={<StaffDashboard />} />
@@ -89,12 +90,7 @@ function AppContent() {
       </Routes>
 
       {/* ✅ Only show navbar on customer pages */}
-      {!hideNavbar && (
-        <>
-          <ThemeToggle />
-          <Navbar />
-        </>
-      )}
+      {!hideNavbar && <Navbar />}
     </>
   )
 }

@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom"
 import { FaShoppingBag, FaHeart, FaSignOutAlt, FaChevronRight, FaCamera } from "react-icons/fa"
 import { io } from "socket.io-client"
 import { uploadImage } from "../utils/uploadImage"
+import ProfilePicturePreview from "../components/ProfilePicturePreview"
 
 const socket = io("http://localhost:5000")
 
@@ -11,6 +12,8 @@ function AccountPage() {
   const [orders, setOrders] = useState([])
   const [loadingOrders, setLoadingOrders] = useState(true)
   const [uploadingPic, setUploadingPic] = useState(false)
+  const [deletingPic, setDeletingPic] = useState(false)
+  const [showProfilePreview, setShowProfilePreview] = useState(false)
   const fileRef = useRef(null)
   const navigate = useNavigate()
 
@@ -56,9 +59,36 @@ function AccountPage() {
       if (res.ok) {
         localStorage.setItem("user", JSON.stringify(data))
         setUser(data)
+        setShowProfilePreview(false)
       }
     } catch (err) {
       console.error(err)
+    }
+  }
+
+  const handleDeleteProfilePicture = async () => {
+    if (!user.profilePicture || deletingPic) return
+    setDeletingPic(true)
+    try {
+      const token = localStorage.getItem("token")
+      const res = await fetch("http://localhost:5000/api/auth/profile-picture", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ profilePicture: null })
+      })
+      const data = await res.json()
+      if (res.ok) {
+        localStorage.setItem("user", JSON.stringify(data))
+        setUser(data)
+        setShowProfilePreview(false)
+      }
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setDeletingPic(false)
     }
   }
 
@@ -165,7 +195,13 @@ function AccountPage() {
           {/* Avatar with upload */}
           <div style={{ position: "relative", flexShrink: 0 }}>
             <div
-              onClick={() => fileRef.current?.click()}
+              onClick={() => {
+                if (user.profilePicture) {
+                  setShowProfilePreview(true)
+                  return
+                }
+                fileRef.current?.click()
+              }}
               style={{
                 width: "72px",
                 height: "72px",
@@ -197,7 +233,10 @@ function AccountPage() {
 
             {/* Camera icon overlay */}
             <div
-              onClick={() => fileRef.current?.click()}
+              onClick={(event) => {
+                event.stopPropagation()
+                fileRef.current?.click()
+              }}
               style={{
                 position: "absolute",
                 bottom: "0px",
@@ -255,11 +294,21 @@ function AccountPage() {
               color: "rgba(255,255,255,0.4)",
               margin: 0
             }}>
-              Tap photo to change
+              Tap photo to view
             </p>
           </div>
         </div>
       </div>
+
+      <ProfilePicturePreview
+        imageUrl={user.profilePicture}
+        alt={user.name || "Profile picture"}
+        isOpen={showProfilePreview}
+        onClose={() => setShowProfilePreview(false)}
+        onChange={() => fileRef.current?.click()}
+        onDelete={handleDeleteProfilePicture}
+        deleting={deletingPic}
+      />
 
       <div style={{ padding: "0 16px" }}>
 
