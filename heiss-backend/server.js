@@ -27,9 +27,6 @@ app.use(cors({ origin: "http://localhost:5173" }))
 app.use(express.json())
 
 // ======================
-// MongoDB Connection
-// ======================
-// ======================
 // Socket.IO
 // ======================
 const io = new Server(server, {
@@ -42,7 +39,7 @@ io.on("connection", socket => {
 })
 
 // ======================
-// Create Admin (run once)
+// MongoDB Connection
 // ======================
 async function createAdmin() {
   const exists = await Admin.findOne({ username: "admin" })
@@ -55,14 +52,8 @@ async function createAdmin() {
 
 async function connectMongo() {
   try {
-    if (!process.env.MONGO_URI) {
-      throw new Error("MONGO_URI is not set")
-    }
-
-    await mongoose.connect(process.env.MONGO_URI, {
-      serverSelectionTimeoutMS: 10000
-    })
-
+    if (!process.env.MONGO_URI) throw new Error("MONGO_URI is not set")
+    await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 })
     console.log("✅ MongoDB Connected")
     await createAdmin()
   } catch (err) {
@@ -109,6 +100,7 @@ function staffMiddleware(req, res, next) {
 
 // ======================
 // Customer Auth Middleware
+// Accepts both regular customer tokens AND guest tokens
 // ======================
 function customerMiddleware(req, res, next) {
   const header = req.headers.authorization
@@ -116,7 +108,14 @@ function customerMiddleware(req, res, next) {
   try {
     const token = header.split(" ")[1]
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
+
+    // Accept both customer and guest roles
+    if (decoded.role !== "customer" && decoded.role !== "guest") {
+      return res.status(403).json({ error: "Access denied" })
+    }
+
     req.userId = decoded.id
+    req.userRole = decoded.role
     next()
   } catch {
     res.status(401).json({ error: "Invalid token" })
@@ -131,7 +130,7 @@ app.get("/", (req, res) => {
 })
 
 // ======================
-// REDIS TEST (remove after confirming)
+// REDIS TEST
 // ======================
 app.get("/api/redis-test", async (req, res) => {
   try {
@@ -229,6 +228,58 @@ app.post("/api/auth/login", async (req, res) => {
 })
 
 // ======================
+// GUEST LOGIN
+// Requires only name + phone.
+// Creates a temporary user in MongoDB with expiresAt = now + 2 days.
+// MongoDB TTL index auto-deletes the document after 2 days.
+// ======================
+app.post("/api/auth/guest", async (req, res) => {
+  try {
+    const { name, phone } = req.body
+
+    if (!name || !name.trim()) return res.status(400).json({ error: "Name is required" })
+    if (!phone || !phone.trim()) return res.status(400).json({ error: "Phone number is required" })
+    if (phone.trim().length < 8) return res.status(400).json({ error: "Enter a valid phone number" })
+
+    // Set expiry to 2 days from now
+    const expiresAt = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)
+
+    const guest = await User.create({
+      name: name.trim(),
+      phone: phone.trim(),
+      role: "guest",
+      expiresAt,
+      // No email, no password for guests
+      email: undefined,
+      password: undefined
+    })
+
+    // Guest token expires in 2 days matching the DB record
+    const token = jwt.sign(
+      { id: guest._id.toString(), role: "guest" },
+      process.env.JWT_SECRET,
+      { expiresIn: "2d" }
+    )
+
+    console.log(`👤 Guest created: ${guest.name} (${guest.phone}) — expires ${expiresAt.toISOString()}`)
+
+    res.status(201).json({
+      token,
+      user: {
+        id: guest._id.toString(),
+        name: guest.name,
+        phone: guest.phone,
+        role: guest.role,
+        expiresAt: guest.expiresAt
+      }
+    })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: "Server error" })
+  }
+})
+
+// ======================
 // UPDATE CUSTOMER PROFILE PICTURE
 // ======================
 app.put("/api/auth/profile-picture", customerMiddleware, async (req, res) => {
@@ -237,16 +288,12 @@ app.put("/api/auth/profile-picture", customerMiddleware, async (req, res) => {
     if (!Object.prototype.hasOwnProperty.call(req.body, "profilePicture")) {
       return res.status(400).json({ error: "No profile picture value provided" })
     }
-
     const user = await User.findByIdAndUpdate(
       req.userId,
       { profilePicture: profilePicture || null },
       { new: true }
     ).select("-password")
-
-    // ✅ Invalidate user cache
     await invalidateCache(`user:${req.userId}`)
-
     res.json({
       id: user._id.toString(),
       name: user.name,
@@ -275,9 +322,11 @@ app.get("/api/auth/me", customerMiddleware, async (req, res, next) => {
       id: user._id.toString(),
       name: user.name,
       email: user.email,
+      phone: user.phone,
       role: user.role,
       loyaltyPoints: user.loyaltyPoints,
-      profilePicture: user.profilePicture
+      profilePicture: user.profilePicture,
+      expiresAt: user.expiresAt
     })
   } catch (err) {
     console.error(err)
@@ -335,10 +384,7 @@ app.post("/api/staff/create", authMiddleware, async (req, res) => {
       profilePicture,
       createdBy: req.adminId
     })
-
-    // ✅ Invalidate staff cache
     await invalidateCache("staff:all")
-
     res.status(201).json({
       id: staff._id,
       staffId: staff.staffId,
@@ -380,10 +426,7 @@ app.put("/api/staff/:id", authMiddleware, async (req, res) => {
     if (profilePicture) update.profilePicture = profilePicture
     const staff = await Staff.findByIdAndUpdate(req.params.id, update, { new: true }).select("-password")
     if (!staff) return res.status(404).json({ error: "Staff not found" })
-
-    // ✅ Invalidate staff cache
     await invalidateCache("staff:all")
-
     res.json(staff)
   } catch (err) {
     res.status(500).json({ error: "Server error" })
@@ -401,10 +444,7 @@ app.delete("/api/staff/:id", authMiddleware, async (req, res) => {
       { new: true }
     ).select("-password")
     if (!staff) return res.status(404).json({ error: "Staff not found" })
-
-    // ✅ Invalidate staff cache
     await invalidateCache("staff:all")
-
     res.json({ message: "Staff deactivated", staff })
   } catch (err) {
     res.status(500).json({ error: "Server error" })
@@ -413,21 +453,39 @@ app.delete("/api/staff/:id", authMiddleware, async (req, res) => {
 
 // ======================
 // CREATE ORDER
+// Now requires a valid token (customer or guest).
+// Also stores removedIngredients and note per item.
 // ======================
-app.post("/api/orders", async (req, res) => {
+app.post("/api/orders", customerMiddleware, async (req, res) => {
   try {
-    const { tableNumber, cart, userId } = req.body
-    if (!tableNumber) return res.status(400).json({ error: "Table required" })
-    if (!cart || cart.length === 0) return res.status(400).json({ error: "Cart empty" })
+    const { tableNumber, cart, isGuest } = req.body
+
+    if (!tableNumber) return res.status(400).json({ error: "Table number required" })
+    if (!cart || cart.length === 0) return res.status(400).json({ error: "Cart is empty" })
+
     const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+
+    // Normalise cart items — preserve removedIngredients and note
+    const normalisedCart = cart.map(item => ({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      quantity: item.quantity,
+      image: item.image || "",
+      removedIngredients: item.removedIngredients || [],
+      note: item.note || ""
+    }))
+
     const order = await Order.create({
-      tableNumber, cart, totalPrice,
+      tableNumber,
+      cart: normalisedCart,
+      totalPrice,
       status: "pending",
-      userId: userId || null
+      userId: req.userId,
+      isGuest: isGuest || req.userRole === "guest"
     })
 
-    // ✅ Invalidate orders cache + user's personal cache
-    await invalidateCache("orders:all", ...(userId ? [`orders:user:${userId}`] : []))
+    await invalidateCache("orders:all", `orders:user:${req.userId}`)
 
     io.emit("new-order", order)
     res.status(201).json(order)
@@ -453,20 +511,11 @@ app.get("/api/orders", async (req, res, next) => {
 })
 
 // ======================
-// GET MY ORDERS (Customer)
+// GET MY ORDERS (Customer or Guest)
 // ======================
-app.get("/api/orders/mine", async (req, res, next) => {
-  try {
-    const header = req.headers.authorization
-    if (!header) return res.status(401).json({ error: "No token" })
-    const token = header.split(" ")[1]
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
-    req.userId = decoded.id
-    const middleware = await cacheMiddleware(`orders:user:${decoded.id}`, 30)
-    middleware(req, res, next)
-  } catch {
-    res.status(401).json({ error: "Invalid token" })
-  }
+app.get("/api/orders/mine", customerMiddleware, async (req, res, next) => {
+  const middleware = await cacheMiddleware(`orders:user:${req.userId}`, 30)
+  middleware(req, res, next)
 }, async (req, res) => {
   try {
     const orders = await Order.find({
@@ -509,12 +558,9 @@ app.put("/api/orders/:id/status", authMiddleware, async (req, res) => {
       { new: true }
     )
     if (!order) return res.status(404).json({ error: "Order not found" })
-
-    // ✅ Invalidate orders list, specific order, and user's personal cache
     const cacheKeys = ["orders:all", `order:${req.params.id}`]
     if (order.userId) cacheKeys.push(`orders:user:${order.userId}`)
     await invalidateCache(...cacheKeys)
-
     io.emit("order-updated", order)
     res.json(order)
   } catch (err) {
@@ -526,10 +572,9 @@ app.put("/api/orders/:id/status", authMiddleware, async (req, res) => {
 // ======================
 server.on("error", (err) => {
   if (err.code === "EADDRINUSE") {
-    console.error(`Port ${PORT} is already in use. Stop the other backend process or set a different PORT in .env.`)
+    console.error(`Port ${PORT} is already in use.`)
     process.exit(1)
   }
-
   throw err
 })
 

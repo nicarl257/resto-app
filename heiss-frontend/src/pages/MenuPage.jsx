@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 
 const MENU_CATEGORIES = [
   {
@@ -55,6 +56,7 @@ const MENU_CATEGORIES = [
 
 // ── Item Modal ────────────────────────────────────────────────────────────────
 function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }) {
+  const { isLight } = useTheme()
   const [removedIngredients, setRemovedIngredients] = useState(existingRemoved || [])
   const [note, setNote] = useState(existingNote || "")
 
@@ -68,6 +70,20 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
     onAddToCart(item, removedIngredients, note)
     onClose()
   }
+
+  const sheetBg     = isLight ? "#fffaf2" : "#1a1a1a"
+  const labelColor  = isLight ? "rgba(31,41,55,0.45)" : "rgba(255,255,255,0.3)"
+  const ingDefault  = isLight ? "rgba(31,41,55,0.07)" : "rgba(255,255,255,0.08)"
+  const ingDefaultColor = isLight ? "rgba(31,41,55,0.7)" : "rgba(255,255,255,0.7)"
+  const ingDefaultBorder = isLight ? "1px solid rgba(31,41,55,0.12)" : "1px solid rgba(255,255,255,0.08)"
+  const textareaBg  = isLight ? "rgba(31,41,55,0.05)" : "rgba(255,255,255,0.05)"
+  const textareaColor = isLight ? "#1f2937" : "white"
+  const textareaBorder = isLight ? "1px solid rgba(31,41,55,0.12)" : "1px solid rgba(255,255,255,0.08)"
+
+  // gradient overlay at bottom of image adapts to modal bg
+  const imgGradient = isLight
+    ? `linear-gradient(to top, ${sheetBg} 0%, transparent 60%)`
+    : `linear-gradient(to top, rgba(26,26,26,1) 0%, transparent 60%)`
 
   return (
     <>
@@ -91,7 +107,7 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
         left: 0,
         right: 0,
         zIndex: 101,
-        background: "#1a1a1a",
+        background: sheetBg,
         borderRadius: "24px 24px 0 0",
         maxHeight: "85vh",
         overflowY: "auto",
@@ -108,7 +124,7 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
           <div style={{
             position: "absolute",
             inset: 0,
-            background: "linear-gradient(to top, rgba(26,26,26,1) 0%, transparent 60%)"
+            background: imgGradient
           }} />
 
           {/* Close */}
@@ -122,10 +138,7 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
               height: "32px",
               borderRadius: "50%",
               background: "rgba(0,0,0,0.5)",
-              borderTop: "none",
-              borderRight: "none",
-              borderBottom: "none",
-              borderLeft: "none",
+              border: "none",
               color: "white",
               fontSize: "14px",
               cursor: "pointer",
@@ -139,7 +152,7 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
 
           {/* Name + price */}
           <div style={{ position: "absolute", bottom: "16px", left: "16px", right: "16px" }}>
-            <h2 style={{ fontSize: "22px", fontWeight: 800, color: "white", margin: "0 0 4px" }}>
+            <h2 style={{ fontSize: "22px", fontWeight: 800, color: isLight ? "#1f2937" : "white", margin: "0 0 4px" }}>
               {item.name}
             </h2>
             <p style={{ fontSize: "16px", fontWeight: 700, color: "#ff6b00", margin: 0 }}>
@@ -153,7 +166,7 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
           {/* Ingredients label */}
           <p style={{
             fontSize: "10px",
-            color: "rgba(255,255,255,0.3)",
+            color: labelColor,
             textTransform: "uppercase",
             letterSpacing: "1.5px",
             fontWeight: 600,
@@ -176,12 +189,9 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
                     fontSize: "12px",
                     fontWeight: 600,
                     cursor: "pointer",
-                    background: removed ? "rgba(239,68,68,0.12)" : "rgba(255,255,255,0.08)",
-                    color: removed ? "#ef4444" : "rgba(255,255,255,0.7)",
-                    borderTop: removed ? "1px solid rgba(239,68,68,0.3)" : "1px solid rgba(255,255,255,0.08)",
-                    borderRight: removed ? "1px solid rgba(239,68,68,0.3)" : "1px solid rgba(255,255,255,0.08)",
-                    borderBottom: removed ? "1px solid rgba(239,68,68,0.3)" : "1px solid rgba(255,255,255,0.08)",
-                    borderLeft: removed ? "1px solid rgba(239,68,68,0.3)" : "1px solid rgba(255,255,255,0.08)",
+                    background: removed ? "rgba(239,68,68,0.12)" : ingDefault,
+                    color: removed ? "#ef4444" : ingDefaultColor,
+                    border: removed ? "1px solid rgba(239,68,68,0.3)" : ingDefaultBorder,
                     textDecoration: removed ? "line-through" : "none"
                   }}
                 >
@@ -194,7 +204,7 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
           {/* Note label */}
           <p style={{
             fontSize: "10px",
-            color: "rgba(255,255,255,0.3)",
+            color: labelColor,
             textTransform: "uppercase",
             letterSpacing: "1.5px",
             fontWeight: 600,
@@ -213,12 +223,9 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
               width: "100%",
               padding: "12px 14px",
               borderRadius: "14px",
-              background: "rgba(255,255,255,0.05)",
-              borderTop: "1px solid rgba(255,255,255,0.08)",
-              borderRight: "1px solid rgba(255,255,255,0.08)",
-              borderBottom: "1px solid rgba(255,255,255,0.08)",
-              borderLeft: "1px solid rgba(255,255,255,0.08)",
-              color: "white",
+              background: textareaBg,
+              border: textareaBorder,
+              color: textareaColor,
               fontSize: "13px",
               outline: "none",
               resize: "none",
@@ -232,10 +239,7 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
           {removedIngredients.length > 0 && (
             <div style={{
               background: "rgba(239,68,68,0.06)",
-              borderTop: "1px solid rgba(239,68,68,0.15)",
-              borderRight: "1px solid rgba(239,68,68,0.15)",
-              borderBottom: "1px solid rgba(239,68,68,0.15)",
-              borderLeft: "1px solid rgba(239,68,68,0.15)",
+              border: "1px solid rgba(239,68,68,0.15)",
               borderRadius: "12px",
               padding: "10px 14px",
               marginBottom: "16px"
@@ -257,10 +261,7 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
               color: "white",
               fontWeight: 800,
               fontSize: "15px",
-              borderTop: "none",
-              borderRight: "none",
-              borderBottom: "none",
-              borderLeft: "none",
+              border: "none",
               cursor: "pointer",
               boxShadow: "0 4px 20px rgba(255,107,0,0.3)",
               marginBottom: "8px"
@@ -277,6 +278,7 @@ function ItemModal({ item, onClose, onAddToCart, existingNote, existingRemoved }
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 function MenuPage({ cart, setCart }) {
+  const { isLight } = useTheme()
   const [tableNumber, setTableNumber] = useState(null)
   const [manualTable, setManualTable] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("Drinks")
@@ -323,15 +325,37 @@ function MenuPage({ cart, setCart }) {
   const cartTotal = cart.reduce((sum, i) => sum + i.price * i.quantity, 0)
   const currentItems = MENU_CATEGORIES.find(c => c.name === selectedCategory)?.items || []
 
+  // ── Theme-aware tokens ──
+  const pageBg      = isLight ? "#f7f4ef" : "#0f0f0f"
+  const topBarBg    = isLight ? "#fffaf2" : "#0f0f0f"
+  const topBarBorder = isLight ? "1px solid rgba(31,41,55,0.08)" : "1px solid rgba(255,255,255,0.06)"
+  const sidebarBg   = isLight ? "#f0ece4" : "#141414"
+  const sidebarBorder = isLight ? "1px solid rgba(31,41,55,0.08)" : "1px solid rgba(255,255,255,0.06)"
+  const titleColor  = isLight ? "#1f2937" : "white"
+  const mutedColor  = isLight ? "rgba(31,41,55,0.45)" : "rgba(255,255,255,0.35)"
+  const catLabelInactive = isLight ? "rgba(31,41,55,0.4)" : "rgba(255,255,255,0.3)"
+  const cardBg      = isLight ? "#fffaf2" : "#1a1a1a"
+  const cardBorderDefault = isLight ? "1px solid rgba(31,41,55,0.08)" : "1px solid rgba(255,255,255,0.05)"
+  const itemNameColor = isLight ? "rgba(31,41,55,0.9)" : "rgba(255,255,255,0.85)"
+  const countColor  = isLight ? "rgba(31,41,55,0.3)" : "rgba(255,255,255,0.25)"
+  const changeBtnBg = isLight ? "rgba(31,41,55,0.06)" : "rgba(255,255,255,0.06)"
+  const changeBtnColor = isLight ? "rgba(31,41,55,0.5)" : "rgba(255,255,255,0.5)"
+  const changeBtnBorder = isLight ? "1px solid rgba(31,41,55,0.1)" : "1px solid rgba(255,255,255,0.08)"
+  const tableBannerBg = isLight ? "rgba(255,107,0,0.06)" : "rgba(255,107,0,0.06)"
+  const tableBannerBorder = isLight ? "1px solid rgba(255,107,0,0.15)" : "1px solid rgba(255,107,0,0.12)"
+  const tableInputBg = isLight ? "rgba(31,41,55,0.05)" : "rgba(255,255,255,0.06)"
+  const tableInputBorder = isLight ? "1px solid rgba(31,41,55,0.12)" : "1px solid rgba(255,255,255,0.1)"
+  const tableInputColor = isLight ? "#1f2937" : "white"
+
   return (
     <>
       <div style={{
         display: "flex",
         flexDirection: "column",
         height: "100vh",
-        background: "#0f0f0f",
+        background: pageBg,
         fontFamily: "system-ui, sans-serif",
-        color: "white",
+        color: titleColor,
         overflow: "hidden"
       }}>
 
@@ -339,18 +363,20 @@ function MenuPage({ cart, setCart }) {
         <div style={{
           flexShrink: 0,
           padding: "14px 16px 12px",
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
+          background: topBarBg,
+          borderBottom: topBarBorder,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between"
         }}>
           <div>
-            <h1 style={{ fontSize: "18px", fontWeight: 800, margin: 0, color: "black" }}>
+            {/* FIX: was color:"black" — now uses titleColor so it's visible in both modes */}
+            <h1 style={{ fontSize: "18px", fontWeight: 800, margin: 0, color: titleColor }}>
               HEISS <span style={{ color: "#ff6b00" }}>Menu</span>
             </h1>
             {tableNumber && (
-              <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.35)", margin: "2px 0 0" }}>
-                📍 Table {tableNumber}
+              <p style={{ fontSize: "11px", color: mutedColor, margin: "2px 0 0" }}>
+                You are currently on Table {tableNumber}
               </p>
             )}
           </div>
@@ -364,12 +390,9 @@ function MenuPage({ cart, setCart }) {
                   borderRadius: "10px",
                   fontSize: "11px",
                   fontWeight: 600,
-                  background: "rgba(255,255,255,0.06)",
-                  color: "rgba(255,255,255,0.5)",
-                  borderTop: "1px solid rgba(255,255,255,0.08)",
-                  borderRight: "1px solid rgba(255,255,255,0.08)",
-                  borderBottom: "1px solid rgba(255,255,255,0.08)",
-                  borderLeft: "1px solid rgba(255,255,255,0.08)",
+                  background: changeBtnBg,
+                  color: changeBtnColor,
+                  border: changeBtnBorder,
                   cursor: "pointer"
                 }}
               >
@@ -387,10 +410,7 @@ function MenuPage({ cart, setCart }) {
                   fontWeight: 700,
                   background: "#ff6b00",
                   color: "white",
-                  borderTop: "none",
-                  borderRight: "none",
-                  borderBottom: "none",
-                  borderLeft: "none",
+                  border: "none",
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
@@ -408,10 +428,10 @@ function MenuPage({ cart, setCart }) {
           <div style={{
             flexShrink: 0,
             padding: "12px 16px",
-            background: "rgba(255,107,0,0.06)",
-            borderBottom: "1px solid rgba(255,107,0,0.12)"
+            background: tableBannerBg,
+            borderBottom: tableBannerBorder
           }}>
-            <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.5)", margin: "0 0 8px" }}>
+            <p style={{ fontSize: "12px", color: mutedColor, margin: "0 0 8px" }}>
               Enter your table number to order
             </p>
             <div style={{ display: "flex", gap: "8px" }}>
@@ -424,12 +444,9 @@ function MenuPage({ cart, setCart }) {
                   flex: 1,
                   padding: "10px 14px",
                   borderRadius: "12px",
-                  background: "rgba(255,255,255,0.06)",
-                  borderTop: "1px solid rgba(255,255,255,0.1)",
-                  borderRight: "1px solid rgba(255,255,255,0.1)",
-                  borderBottom: "1px solid rgba(255,255,255,0.1)",
-                  borderLeft: "1px solid rgba(255,255,255,0.1)",
-                  color: "white",
+                  background: tableInputBg,
+                  border: tableInputBorder,
+                  color: tableInputColor,
                   fontSize: "13px",
                   outline: "none"
                 }}
@@ -443,10 +460,7 @@ function MenuPage({ cart, setCart }) {
                   color: "white",
                   fontWeight: 700,
                   fontSize: "13px",
-                  borderTop: "none",
-                  borderRight: "none",
-                  borderBottom: "none",
-                  borderLeft: "none",
+                  border: "none",
                   cursor: "pointer"
                 }}
               >
@@ -463,8 +477,8 @@ function MenuPage({ cart, setCart }) {
           <div style={{
             width: "72px",
             flexShrink: 0,
-            background: "#141414",
-            borderRight: "1px solid rgba(255,255,255,0.06)",
+            background: sidebarBg,
+            borderRight: sidebarBorder,
             overflowY: "auto",
             display: "flex",
             flexDirection: "column",
@@ -486,9 +500,7 @@ function MenuPage({ cart, setCart }) {
                     gap: "4px",
                     padding: "12px 4px",
                     background: active ? "rgba(255,107,0,0.12)" : "transparent",
-                    borderTop: "none",
-                    borderRight: "none",
-                    borderBottom: "none",
+                    border: "none",
                     borderLeft: active ? "3px solid #ff6b00" : "3px solid transparent",
                     cursor: "pointer",
                     transition: "all 0.2s",
@@ -499,7 +511,7 @@ function MenuPage({ cart, setCart }) {
                   <span style={{
                     fontSize: "9px",
                     fontWeight: 600,
-                    color: active ? "#ff6b00" : "rgba(255,255,255,0.3)",
+                    color: active ? "#ff6b00" : catLabelInactive,
                     textAlign: "center",
                     lineHeight: "1.2"
                   }}>
@@ -530,12 +542,12 @@ function MenuPage({ cart, setCart }) {
               <span style={{ fontSize: "18px" }}>
                 {MENU_CATEGORIES.find(c => c.name === selectedCategory)?.emoji}
               </span>
-              <h2 style={{ fontSize: "16px", fontWeight: 800, margin: 0 }}>
+              <h2 style={{ fontSize: "16px", fontWeight: 800, margin: 0, color: titleColor }}>
                 {selectedCategory}
               </h2>
               <span style={{
                 fontSize: "10px",
-                color: "rgba(255,255,255,0.25)",
+                color: countColor,
                 marginLeft: "auto"
               }}>
                 {currentItems.length} items
@@ -556,13 +568,10 @@ function MenuPage({ cart, setCart }) {
                     key={item.id}
                     onClick={() => setSelectedItem(item)}
                     style={{
-                      background: "#1a1a1a",
+                      background: cardBg,
                       borderRadius: "16px",
                       overflow: "hidden",
-                      borderTop: inCart > 0 ? "1px solid rgba(255,107,0,0.4)" : "1px solid rgba(255,255,255,0.05)",
-                      borderRight: inCart > 0 ? "1px solid rgba(255,107,0,0.4)" : "1px solid rgba(255,255,255,0.05)",
-                      borderBottom: inCart > 0 ? "1px solid rgba(255,107,0,0.4)" : "1px solid rgba(255,255,255,0.05)",
-                      borderLeft: inCart > 0 ? "1px solid rgba(255,107,0,0.4)" : "1px solid rgba(255,255,255,0.05)",
+                      border: inCart > 0 ? "1px solid rgba(255,107,0,0.4)" : cardBorderDefault,
                       cursor: "pointer"
                     }}
                   >
@@ -585,14 +594,14 @@ function MenuPage({ cart, setCart }) {
                         loading="lazy"
                       />
 
-                      {/* Gradient */}
+                      {/* Gradient overlay */}
                       <div style={{
                         position: "absolute",
                         inset: 0,
                         background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 55%)"
                       }} />
 
-                      {/* Price */}
+                      {/* Price — always on dark gradient so white is fine */}
                       <div style={{ position: "absolute", bottom: "8px", left: "10px" }}>
                         <p style={{
                           fontSize: "13px",
@@ -607,7 +616,7 @@ function MenuPage({ cart, setCart }) {
                         </p>
                       </div>
 
-                      {/* Add button */}
+                      {/* Add / count button */}
                       <button
                         onClick={e => {
                           e.stopPropagation()
@@ -626,10 +635,7 @@ function MenuPage({ cart, setCart }) {
                           borderRadius: "50%",
                           background: inCart > 0 ? "#ff6b00" : "white",
                           color: inCart > 0 ? "white" : "#0f0f0f",
-                          borderTop: "none",
-                          borderRight: "none",
-                          borderBottom: "none",
-                          borderLeft: "none",
+                          border: "none",
                           cursor: "pointer",
                           display: "flex",
                           alignItems: "center",
@@ -644,19 +650,19 @@ function MenuPage({ cart, setCart }) {
                             {inCart}
                           </span>
                         ) : (
-                          <span style={{ fontSize: "20px", fontWeight: 300, lineHeight: 1,transform: "translateY(-2px)" }}>
+                          <span style={{ fontSize: "20px", fontWeight: 300, lineHeight: 1, transform: "translateY(-2px)" }}>
                             +
                           </span>
                         )}
                       </button>
                     </div>
 
-                    {/* Name */}
+                    {/* Name row */}
                     <div style={{ padding: "8px 10px 10px" }}>
                       <p style={{
                         fontSize: "12px",
                         fontWeight: 600,
-                        color: "rgba(255,255,255,0.85)",
+                        color: itemNameColor,
                         margin: 0,
                         whiteSpace: "nowrap",
                         overflow: "hidden",
