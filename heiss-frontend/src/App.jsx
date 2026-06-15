@@ -26,7 +26,7 @@ function AppContent() {
   const location = useLocation()
 
   // Pages where navbar should NOT appear
-  const hideNavbar = ["/admin","/admin/staff", "/admin-login", "/kitchen", "/staff/login", "/staff/dashboard"].includes(location.pathname)
+  const hideNavbar = ["/admin","/admin/staff","/admin/users", "/admin-login", "/kitchen", "/staff/login", "/staff/dashboard"].includes(location.pathname)
 
   return (
     <>
@@ -62,6 +62,14 @@ function AppContent() {
           element={
             <ProtectedRoute requiredRole="admin">
               <AdminPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute requiredRole="admin">
+              <StaffManagement />
             </ProtectedRoute>
           }
         />

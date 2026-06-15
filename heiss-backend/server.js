@@ -72,6 +72,7 @@ function authMiddleware(req, res, next) {
   try {
     const token = header.split(" ")[1]
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
+    if (decoded.role !== "admin") return res.status(403).json({ error: "Admin access required" })
     req.adminId = decoded.id
     next()
   } catch {
@@ -410,6 +411,21 @@ app.get("/api/staff", authMiddleware, async (req, res, next) => {
   try {
     const staffList = await Staff.find().select("-password").sort({ createdAt: -1 })
     res.json(staffList)
+  } catch (err) {
+    res.status(500).json({ error: "Server error" })
+  }
+})
+
+// ======================
+// GET ALL USERS (Admin only)
+// ======================
+app.get("/api/users", authMiddleware, async (req, res, next) => {
+  const middleware = await cacheMiddleware("users:all", 60)
+  middleware(req, res, next)
+}, async (req, res) => {
+  try {
+    const users = await User.find().select("-password").sort({ createdAt: -1 })
+    res.json(users)
   } catch (err) {
     res.status(500).json({ error: "Server error" })
   }

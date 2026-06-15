@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useTheme } from "../context/ThemeContext"
+import { MENU_CATEGORIES } from "../data/menuData"
 import { FaSearch, FaMapMarkerAlt, FaStar, FaClock, FaFire, FaUtensils, FaGlassCheers, FaCookie } from "react-icons/fa"
 
 const CATEGORIES = [
@@ -29,6 +30,19 @@ function HomePage() {
   const navigate = useNavigate()
   const { isLight } = useTheme()
 
+  const allMenuItems = MENU_CATEGORIES.flatMap(category =>
+    category.items.map(item => ({ ...item, category: category.name }))
+  )
+
+  const normalizedSearch = search.trim().toLowerCase()
+  const searchResults = normalizedSearch
+    ? allMenuItems.filter(item =>
+        item.name.toLowerCase().includes(normalizedSearch) ||
+        item.category.toLowerCase().includes(normalizedSearch) ||
+        item.ingredients?.some(ing => ing.toLowerCase().includes(normalizedSearch))
+      )
+    : []
+
   // ── Resolve current session ──
   const user     = JSON.parse(localStorage.getItem("user")      || "null")
   const guestUser = JSON.parse(localStorage.getItem("guestUser") || "null")
@@ -52,6 +66,15 @@ function HomePage() {
     if (h < 12) return "morning"
     if (h < 17) return "afternoon"
     return "evening"
+  }
+
+  const handleSearch = () => {
+    const query = search.trim()
+    if (query) {
+      navigate(`/menu?search=${encodeURIComponent(query)}`)
+    } else {
+      navigate("/menu")
+    }
   }
 
   // ── Theme tokens ──
@@ -109,7 +132,7 @@ function HomePage() {
                 HEISS Restaurant
               </span>
             </div>
-            <p style={{ color: "rgba(255,255,255,0.7)", fontSize: "10px", margin: 0 }}>
+            <p style={{ color: "rgb(255, 255, 255)", fontSize: "10px", margin: 0 }}>
               Locate your table &amp; order today
             </p>
           </div>
@@ -171,8 +194,8 @@ function HomePage() {
 
         {/* ── Hero text ── */}
         <div style={{ position: "absolute", bottom: "20px", left: "20px", right: "20px" }}>
-          <p style={{ color: "rgba(255,255,255,0.85)", fontSize: "13px", margin: "0 0 4px" }}>
-            Good {timeOfDay()}{firstName ? `, ${firstName}` : ""} 👋
+          <p style={{ color: "rgb(255, 255, 255)", fontSize: "13px", margin: "0 0 4px" }}>
+            Good {timeOfDay()}{firstName ? `, ${firstName}` : ""} 
           </p>
           <h1 style={{
             color: "white", fontSize: "24px", fontWeight: 800, margin: 0, lineHeight: 1.2
@@ -237,10 +260,14 @@ function HomePage() {
           borderRadius: "14px",
           padding: "12px 16px"
         }}>
-          <FaSearch style={{ color: searchIcon, fontSize: "13px", flexShrink: 0 }} />
+          <FaSearch
+            onClick={handleSearch}
+            style={{ color: searchIcon, fontSize: "13px", flexShrink: 0, cursor: "pointer" }}
+          />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
+            onKeyDown={e => e.key === "Enter" && handleSearch()}
             placeholder="Search here..."
             style={{
               background: "transparent",
@@ -254,6 +281,81 @@ function HomePage() {
           />
         </div>
       </div>
+
+      {normalizedSearch && (
+        <div style={{ padding: "12px 16px 0" }}>
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "10px",
+            marginBottom: "12px"
+          }}>
+            <div>
+              <h2 style={{ fontSize: "16px", fontWeight: 800, margin: 0, color: sectionTitle }}>
+                Search results
+              </h2>
+              <p style={{ fontSize: "12px", color: cardMuted, margin: "4px 0 0" }}>
+                {searchResults.length} item{searchResults.length === 1 ? "" : "s"} found for “{search.trim()}”
+              </p>
+            </div>
+            <button
+              onClick={() => navigate(`/menu?search=${encodeURIComponent(search.trim())}`)}
+              style={{
+                background: "rgba(255,107,0,0.12)",
+                color: "#ff6b00",
+                border: "none",
+                borderRadius: "8px",
+                padding: "6px 12px",
+                fontSize: "11px",
+                fontWeight: 600,
+                cursor: "pointer"
+              }}
+            >
+              View full menu
+            </button>
+          </div>
+
+          {searchResults.length > 0 ? (
+            <div style={{ display: "grid", gap: "10px" }}>
+              {searchResults.map(item => (
+                <div
+                  key={item.id}
+                  onClick={() => navigate(`/menu?search=${encodeURIComponent(search.trim())}&category=${encodeURIComponent(item.category)}`)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    background: cardBg,
+                    border: `1px solid ${cardBorder}`,
+                    borderRadius: "16px",
+                    padding: "12px",
+                    cursor: "pointer"
+                  }}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    style={{ width: "72px", height: "72px", objectFit: "cover", borderRadius: "14px" }}
+                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ fontSize: "14px", fontWeight: 700, color: cardText, margin: "0 0 4px" }}>
+                      {item.name}
+                    </p>
+                    <p style={{ fontSize: "11px", color: cardMuted, margin: 0 }}>
+                      {item.category} · {item.price.toLocaleString()} BIF
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p style={{ fontSize: "13px", color: cardMuted, margin: 0 }}>
+              No menu items match “{search.trim()}”. Try another keyword.
+            </p>
+          )}
+        </div>
+      )}
 
       {/* ── Top Rated ── */}
       <div style={{ marginTop: "20px" }}>

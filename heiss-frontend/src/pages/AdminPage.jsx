@@ -114,7 +114,7 @@ export default function AdminPage() {
         flexShrink: 0
       }}>
         <div>
-          <h1 style={{ fontSize: "18px", fontWeight: 800, margin: 0 }}>Kitchen Dashboard</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 800, margin: 0 }}>Admin Dashboard</h1>
           <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", marginTop: "2px" }}>HEISS Restaurant</p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -145,7 +145,7 @@ export default function AdminPage() {
             Logout
           </button>
           <button
-              onClick={() => navigate("/admin/staff")}
+              onClick={() => navigate("/admin/users")}
               style={{
                 padding: "6px 14px",
                 borderRadius: "10px",
@@ -160,7 +160,7 @@ export default function AdminPage() {
                 cursor: "pointer"
               }}
             >
-            👥 Staff
+            👥 Users
           </button>
         </div>
       </div>
@@ -352,10 +352,38 @@ export default function AdminPage() {
                       ))}
                     </div>
 
-                    {/* Divider */}
+                    {order.cart?.some(item => item.removedIngredients?.length > 0 || item.note) && (
+                      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                        <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }} />
+                        {order.cart.map((item, i) => (
+                          (item.removedIngredients?.length > 0 || item.note) ? (
+                            <div
+                              key={`extras-${i}`}
+                              style={{
+                                background: "rgba(255,255,255,0.03)",
+                                borderRadius: "14px",
+                                padding: "10px",
+                                fontSize: "12px",
+                                color: "rgba(255,255,255,0.65)"
+                              }}
+                            >
+                              <p style={{ margin: 0, fontWeight: 600, color: "white" }}>{item.name}</p>
+                              {item.removedIngredients?.length > 0 && (
+                                <p style={{ margin: "6px 0 0", lineHeight: 1.5 }}>
+                                  <strong>No:</strong> {item.removedIngredients.join(", ")}
+                                </p>
+                              )}
+                              {item.note && (
+                                <p style={{ margin: "6px 0 0", lineHeight: 1.5 }}>
+                                  <strong>Note:</strong> {item.note}
+                                </p>
+                              )}
+                            </div>
+                          ) : null
+                        ))}
+                      </div>
+                    )}
                     <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }} />
-
-                    {/* Footer */}
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                       <div>
                         <p style={{ fontSize: "10px", color: "rgba(255,255,255,0.25)", margin: 0 }}>

@@ -4,6 +4,7 @@ import { uploadImage } from "../utils/uploadImage"
 
 export default function StaffManagement() {
   const [staffList, setStaffList] = useState([])
+  const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [editTarget, setEditTarget] = useState(null)
@@ -21,6 +22,7 @@ export default function StaffManagement() {
   useEffect(() => {
     if (!token) { navigate("/admin-login"); return }
     fetchStaff()
+    fetchUsers()
   }, [])
 
   const fetchStaff = async () => {
@@ -35,6 +37,19 @@ export default function StaffManagement() {
       console.error(err)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const fetchUsers = async () => {
+    try {
+      const res = await fetch("http://localhost:5000/api/users", {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      if (res.status === 401) { navigate("/admin-login"); return }
+      const data = await res.json()
+      setUsers(data)
+    } catch (err) {
+      console.error(err)
     }
   }
 
@@ -194,10 +209,10 @@ export default function StaffManagement() {
             fontSize: "clamp(18px, 4vw, 24px)",
             fontWeight: 800, margin: 0
           }}>
-            Staff <span style={{ color: "#ff6b00" }}>Management</span>
+            Users <span style={{ color: "#ff6b00" }}>Management</span>
           </h1>
           <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.3)", margin: "4px 0 0" }}>
-            {staffList.filter(s => s.active).length} active staff members
+            {users.filter(u => u.role === "customer").length} customers · {users.filter(u => u.role === "guest").length} guests · {staffList.filter(s => s.active).length} active staff
           </p>
         </div>
 
@@ -224,6 +239,104 @@ export default function StaffManagement() {
       </div>
 
       <div style={{ padding: "16px" }}>
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: "12px",
+          marginBottom: "20px"
+        }}>
+          <div style={{
+            background: "#161616",
+            borderRadius: "18px",
+            padding: "18px",
+            border: "1px solid rgba(255,255,255,0.06)"
+          }}>
+            <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.4)", margin: 0, textTransform: "uppercase", letterSpacing: "1.4px" }}>Customers</p>
+            <p style={{ fontSize: "28px", fontWeight: 800, margin: "10px 0 0" }}>
+              {users.filter(u => u.role === "customer").length}
+            </p>
+          </div>
+          <div style={{
+            background: "#161616",
+            borderRadius: "18px",
+            padding: "18px",
+            border: "1px solid rgba(255,255,255,0.06)"
+          }}>
+            <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.4)", margin: 0, textTransform: "uppercase", letterSpacing: "1.4px" }}>Guests</p>
+            <p style={{ fontSize: "28px", fontWeight: 800, margin: "10px 0 0" }}>
+              {users.filter(u => u.role === "guest").length}
+            </p>
+          </div>
+          <div style={{
+            background: "#161616",
+            borderRadius: "18px",
+            padding: "18px",
+            border: "1px solid rgba(255,255,255,0.06)"
+          }}>
+            <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.4)", margin: 0, textTransform: "uppercase", letterSpacing: "1.4px" }}>Staff</p>
+            <p style={{ fontSize: "28px", fontWeight: 800, margin: "10px 0 0" }}>
+              {staffList.filter(s => s.active).length}
+            </p>
+          </div>
+        </div>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "12px",
+          marginBottom: "20px"
+        }}>
+          <div style={{
+            background: "#161616",
+            borderRadius: "20px",
+            padding: "18px",
+            border: "1px solid rgba(255,255,255,0.06)"
+          }}>
+            <h2 style={{ margin: 0, fontSize: "14px", fontWeight: 700, color: "white" }}>Customer categories</h2>
+            <p style={{ margin: "8px 0 12px", fontSize: "12px", color: "rgba(255,255,255,0.4)" }}>
+              Regular customers and guest users are tracked here.
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {[
+                { label: "Regular Customers", role: "customer", color: "#38bdf8" },
+                { label: "Guest Sessions", role: "guest", color: "#fbbf24" }
+              ].map(group => {
+                const groupUsers = users.filter(u => u.role === group.role)
+                return (
+                  <div key={group.role} style={{
+                    padding: "12px",
+                    background: "rgba(255,255,255,0.04)",
+                    borderRadius: "14px"
+                  }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <p style={{ margin: 0, color: "white", fontWeight: 600 }}>{group.label}</p>
+                      <span style={{ color: group.color, fontWeight: 700 }}>{groupUsers.length}</span>
+                    </div>
+                    {groupUsers.length > 0 && (
+                      <p style={{ margin: "6px 0 0", fontSize: "12px", color: "rgba(255,255,255,0.45)" }}>
+                        {groupUsers.slice(0, 3).map(u => u.name).join(", ")} {groupUsers.length > 3 ? ` + ${groupUsers.length - 3} more` : ""}
+                      </p>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+          <div style={{
+            background: "#161616",
+            borderRadius: "20px",
+            padding: "18px",
+            border: "1px solid rgba(255,255,255,0.06)"
+          }}>
+            <h2 style={{ margin: 0, fontSize: "14px", fontWeight: 700, color: "white" }}>Staff list</h2>
+            <p style={{ margin: "8px 0 12px", fontSize: "12px", color: "rgba(255,255,255,0.4)" }}>
+              Manage active staff members and team roles below.
+            </p>
+            <p style={{ margin: 0, fontSize: "12px", color: "rgba(255,255,255,0.35)" }}>
+              Use the panel below to add, edit, or deactivate employees.
+            </p>
+          </div>
+        </div>
 
         {/* Success */}
         {success && (

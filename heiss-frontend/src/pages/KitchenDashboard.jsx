@@ -256,6 +256,35 @@ export default function KitchenDashboard() {
                       ))}
                     </div>
 
+                    {/* Removed ingredients + notes */}
+                    {order.cart?.some(item => item.removedIngredients?.length > 0 || item.note) && (
+                      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                        {order.cart.map((item, i) => (
+                          (item.removedIngredients?.length > 0 || item.note) ? (
+                            <div key={`extras-${i}`} style={{
+                              background: "rgba(255,255,255,0.03)",
+                              borderRadius: "14px",
+                              padding: "10px",
+                              fontSize: "12px",
+                              color: "rgba(255,255,255,0.65)"
+                            }}>
+                              <p style={{ margin: 0, fontWeight: 600, color: "white" }}>{item.name}</p>
+                              {item.removedIngredients?.length > 0 && (
+                                <p style={{ margin: "6px 0 0", lineHeight: 1.5 }}>
+                                  <strong>No:</strong> {item.removedIngredients.join(", ")}
+                                </p>
+                              )}
+                              {item.note && (
+                                <p style={{ margin: "6px 0 0", lineHeight: 1.5 }}>
+                                  <strong>Note:</strong> {item.note}
+                                </p>
+                              )}
+                            </div>
+                          ) : null
+                        ))}
+                      </div>
+                    )}
+
                     {/* Divider */}
                     <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }} />
 
