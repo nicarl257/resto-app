@@ -7,7 +7,7 @@ export default function KitchenDashboard() {
 
   const fetchOrders = async () => {
     try {
-      const token = localStorage.getItem("token")
+      const token = localStorage.getItem("adminToken")
       const res = await axios.get("http://localhost:5000/api/orders", {
         headers: { Authorization: `Bearer ${token}` }
       })
@@ -47,7 +47,7 @@ export default function KitchenDashboard() {
 
   const changeStatus = async (id, status) => {
     try {
-      const token = localStorage.getItem("token")
+      const token = localStorage.getItem("adminToken")
       await axios.put(
         `http://localhost:5000/api/orders/${id}/status`,
         { status },

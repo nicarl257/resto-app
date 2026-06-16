@@ -23,7 +23,7 @@ function AdminLogin() {
       const data = await res.json()
 
       if (data.token) {
-        localStorage.setItem("token", data.token)
+        localStorage.setItem("adminToken", data.token)
         navigate("/admin")
       } else {
         setError(data.error || "Invalid credentials")

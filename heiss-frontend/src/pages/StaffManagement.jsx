@@ -5,10 +5,12 @@ import { uploadImage } from "../utils/uploadImage"
 export default function StaffManagement() {
   const [staffList, setStaffList] = useState([])
   const [users, setUsers] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [loadingStaff, setLoadingStaff] = useState(true)
+  const [loadingUsers, setLoadingUsers] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [editTarget, setEditTarget] = useState(null)
   const [error, setError] = useState("")
+  const [fetchError, setFetchError] = useState("")
   const [success, setSuccess] = useState("")
   const [uploading, setUploading] = useState(false)
   const [form, setForm] = useState({
@@ -17,39 +19,77 @@ export default function StaffManagement() {
   })
   const fileRef = useRef(null)
   const navigate = useNavigate()
-  const token = localStorage.getItem("token")
+  const [token, setToken] = useState(null)
 
   useEffect(() => {
-    if (!token) { navigate("/admin-login"); return }
+    const stored = localStorage.getItem("adminToken")
+    console.log("StaffManagement: adminToken from localStorage =", stored ? `${stored.slice(0, 20)}...` : "null")
+    if (!stored) {
+      console.log("No token, redirecting to login")
+      navigate("/admin-login")
+      return
+    }
+    setToken(stored)
+  }, [navigate])
+
+  useEffect(() => {
+    if (!token) return
+    console.log("Fetching staff and users with token:", token.slice(0, 20) + "...")
     fetchStaff()
     fetchUsers()
-  }, [])
+  }, [token])
 
   const fetchStaff = async () => {
     try {
+      const authHeader = `Bearer ${token}`
+      console.log("fetchStaff: sending Authorization header:", authHeader.slice(0, 30) + "...")
       const res = await fetch("http://localhost:5000/api/staff", {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: authHeader }
       })
+      console.log("fetchStaff response status:", res.status)
       if (res.status === 401) { navigate("/admin-login"); return }
+      if (!res.ok) {
+        const text = await res.text().catch(() => null)
+        console.error("Staff fetch failed", res.status, text)
+        setFetchError(`Unable to load staff data (${res.status})`)
+        setStaffList([])
+        return
+      }
       const data = await res.json()
       setStaffList(data)
     } catch (err) {
       console.error(err)
+      setFetchError("Unable to load staff data")
+      setStaffList([])
     } finally {
-      setLoading(false)
+      setLoadingStaff(false)
     }
   }
 
   const fetchUsers = async () => {
     try {
+      const authHeader = `Bearer ${token}`
+      console.log("fetchUsers: sending Authorization header:", authHeader.slice(0, 30) + "...")
       const res = await fetch("http://localhost:5000/api/users", {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: authHeader }
       })
+      console.log("fetchUsers response status:", res.status)
       if (res.status === 401) { navigate("/admin-login"); return }
+      if (!res.ok) {
+        const text = await res.text().catch(() => null)
+        console.error("Users fetch failed", res.status, text)
+        setFetchError(`Unable to load user list (${res.status})`)
+        setUsers([])
+        return
+      }
       const data = await res.json()
       setUsers(data)
     } catch (err) {
       console.error(err)
+      setFetchError("Unable to load user list")
+      setUsers([])
+    } finally {
+      setLoadingUsers(false)
     }
   }
 
@@ -239,6 +279,23 @@ export default function StaffManagement() {
       </div>
 
       <div style={{ padding: "16px" }}>
+        {fetchError && (
+          <div style={{
+            background: "rgba(239,68,68,0.08)",
+            border: "1px solid rgba(239,68,68,0.2)",
+            borderRadius: "14px",
+            padding: "14px 16px",
+            marginBottom: "20px"
+          }}>
+            <p style={{ margin: 0, color: "#f87171", fontWeight: 700, fontSize: "13px" }}>
+              {fetchError}
+            </p>
+            <p style={{ margin: "6px 0 0", color: "rgba(255,255,255,0.55)", fontSize: "12px" }}>
+              Ensure you are signed in as admin and that the backend server is running.
+            </p>
+          </div>
+        )}
+
         <div style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
@@ -579,7 +636,7 @@ export default function StaffManagement() {
         )}
 
         {/* Staff List */}
-        {loading ? (
+        {loadingStaff ? (
           <div style={{
             textAlign: "center", padding: "48px",
             color: "rgba(255,255,255,0.2)", fontSize: "14px"

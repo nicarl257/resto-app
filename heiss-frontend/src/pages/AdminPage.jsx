@@ -6,7 +6,7 @@ import axios from "axios"
 export default function AdminPage() {
   const [orders, setOrders] = useState([])
   const navigate = useNavigate()
-  const token = localStorage.getItem("token")
+  const token = localStorage.getItem("adminToken")
 
   const fetchOrders = async () => {
     try {

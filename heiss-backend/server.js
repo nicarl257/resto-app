@@ -72,10 +72,15 @@ function authMiddleware(req, res, next) {
   try {
     const token = header.split(" ")[1]
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
-    if (decoded.role !== "admin") return res.status(403).json({ error: "Admin access required" })
+    console.log("authMiddleware: decoded token =", decoded)
+    if (decoded.role !== "admin") {
+      console.log("authMiddleware: role check failed. Expected 'admin', got:", decoded.role)
+      return res.status(403).json({ error: "Admin access required" })
+    }
     req.adminId = decoded.id
     next()
-  } catch {
+  } catch (err) {
+    console.error("authMiddleware: token verification failed:", err.message)
     res.status(401).json({ error: "Invalid token" })
   }
 }
@@ -419,14 +424,12 @@ app.get("/api/staff", authMiddleware, async (req, res, next) => {
 // ======================
 // GET ALL USERS (Admin only)
 // ======================
-app.get("/api/users", authMiddleware, async (req, res, next) => {
-  const middleware = await cacheMiddleware("users:all", 60)
-  middleware(req, res, next)
-}, async (req, res) => {
+app.get("/api/users", authMiddleware, async (req, res) => {
   try {
     const users = await User.find().select("-password").sort({ createdAt: -1 })
     res.json(users)
   } catch (err) {
+    console.error(err)
     res.status(500).json({ error: "Server error" })
   }
 })
