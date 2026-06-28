@@ -15,30 +15,38 @@ import AccountPage from "./pages/AccountPage"
 import LoginPage from "./pages/LoginPage"
 import SignupPage from "./pages/SignupPage"
 import StaffManagement from "./pages/StaffManagement"
+import CustomersPage from "./pages/CustomersPage"
 import StaffLogin from "./pages/StaffLogin"
 import StaffDashboard from "./pages/StaffDashboard"
 import SettingsPage from "./pages/SettingsPage"
 import { ThemeProvider } from "./context/ThemeContext"
 
-// ✅ Separate component so we can use useLocation inside BrowserRouter
 function AppContent() {
   const [cart, setCart] = useState([])
   const location = useLocation()
 
-  // Pages where navbar should NOT appear
-  const hideNavbar = ["/admin","/admin/staff","/admin/users", "/admin-login", "/kitchen", "/staff/login", "/staff/dashboard"].includes(location.pathname)
+  const hideNavbar = [
+    "/admin",
+    "/admin/staff",
+    "/admin/users",
+    "/admin-login",
+    "/kitchen",
+    "/staff/login",
+    "/staff/dashboard"
+  ].includes(location.pathname)
 
   return (
     <>
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/ship" element={<ShipPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/"        element={<HomePage />} />
+        <Route path="/ship"    element={<ShipPage />} />
+        <Route path="/login"   element={<LoginPage />} />
+        <Route path="/signup"  element={<SignupPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/track/:id" element={<OrderTracking />} />
-        <Route path="/staff/login" element={<StaffLogin />} />
+        <Route path="/staff/login"     element={<StaffLogin />} />
         <Route path="/staff/dashboard" element={<StaffDashboard />} />
+
         <Route
           path="/account"
           element={
@@ -65,19 +73,23 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
+
+        {/* Staff management */}
         <Route
-          path="/admin/users"
+          path="/admin/staff"
           element={
             <ProtectedRoute requiredRole="admin">
               <StaffManagement />
             </ProtectedRoute>
           }
         />
+
+        {/* Users page — customers + guests */}
         <Route
-          path="/admin/staff"
+          path="/admin/users"
           element={
             <ProtectedRoute requiredRole="admin">
-              <StaffManagement />
+              <CustomersPage />
             </ProtectedRoute>
           }
         />
@@ -88,16 +100,13 @@ function AppContent() {
           path="/menu"
           element={<MenuPage cart={cart} setCart={setCart} />}
         />
-
         <Route
           path="/cart"
           element={<CartPage cart={cart} setCart={setCart} />}
         />
-
         <Route path="/order" element={<OrderPage />} />
       </Routes>
 
-      {/* ✅ Only show navbar on customer pages */}
       {!hideNavbar && <Navbar />}
     </>
   )

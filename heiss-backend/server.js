@@ -546,7 +546,21 @@ app.get("/api/orders/mine", customerMiddleware, async (req, res, next) => {
     res.status(500).json({ error: "Server error" })
   }
 })
-
+// ======================
+// GET ORDERS BY USER ID (Admin only)
+// Add this route BEFORE the GET /api/orders/:id route in server.js
+// ======================
+app.get("/api/users/:id/orders", authMiddleware, async (req, res) => {
+  try {
+    const orders = await Order.find({
+      userId: new mongoose.Types.ObjectId(req.params.id)
+    }).sort({ createdAt: -1 })
+    res.json(orders)
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: "Server error" })
+  }
+})
 // ======================
 // GET ORDER BY ID
 // ======================
