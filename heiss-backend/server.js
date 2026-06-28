@@ -23,7 +23,7 @@ const PORT = process.env.PORT || 5000
 // ======================
 // Middleware
 // ======================
-app.use(cors({ origin: "https://resto-app-7jcf.onrender.com" }))
+app.use(cors({ origin: "https://resto-app-q8at.vercel.app" }))
 app.use(express.json())
 
 // ======================
