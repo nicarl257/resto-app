@@ -1,5 +1,11 @@
-import { io } from "socket.io-client"
+import { io } from "socket.io-client";
 
-const socket = io("http://localhost:5000")
+// This checks for your Vercel production URL, falling back to localhost for development
+const SOCKET_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-export default socket
+const socket = io(SOCKET_URL, {
+  transports: ["websocket", "polling"],
+  autoConnect: true
+});
+
+export default socket;
